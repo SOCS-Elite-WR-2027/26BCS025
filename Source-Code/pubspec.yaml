@@ -1,0 +1,25 @@
+name: campus_place
+description: CampusPlace — offline-first placement drive discovery, eligibility checker, application tracker, and senior prep companion.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^17.2.2
+  path: ^1.9.0
+  sqflite: ^2.3.3+1
+  timezone: ^0.9.4
+  url_launcher: ^6.3.0
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+  flutter_test:
+    sdk: flutter
+  sqflite_common_ffi: ^2.3.3
+
+flutter:
+  uses-material-design: true
