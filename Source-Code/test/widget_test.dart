@@ -3,6 +3,7 @@ import 'package:campusplace/data/storage_service.dart';
 import 'package:campusplace/screens/applications_screen.dart';
 import 'package:campusplace/screens/drive_detail_screen.dart';
 import 'package:campusplace/screens/experiences_screen.dart';
+import 'package:campusplace/screens/prep_screen.dart';
 import 'package:campusplace/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -143,5 +144,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.experiences, hasLength(5));
     expect(state.experiences.first.company, 'Capgemini');
+  });
+
+  testWidgets('prep checklist toggle and add note work offline',
+      (WidgetTester tester) async {
+    _largeSurface(tester);
+    final state = await _loadedState();
+    await tester.pumpWidget(CampusPlaceApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(Icons.menu_book_outlined),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrepScreen), findsOneWidget);
+
+    final firstNote = state.prepNotes.first;
+    expect(firstNote.isCompleted, isFalse);
+    await tester.tap(find.byType(Checkbox).first);
+    await tester.pumpAndSettle();
+    expect(
+      state.prepNotes.firstWhere((n) => n.id == firstNote.id).isCompleted,
+      isTrue,
+    );
+
+    await tester.tap(find.text('Add').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Topic or title'),
+      'System design basics',
+    );
+    await tester.tap(find.text('Add').last);
+    await tester.pumpAndSettle();
+    expect(state.prepNotes, hasLength(7));
+    expect(state.prepNotes.first.title, 'System design basics');
   });
 }
