@@ -2,6 +2,7 @@ import 'package:campusplace/app.dart';
 import 'package:campusplace/data/storage_service.dart';
 import 'package:campusplace/screens/applications_screen.dart';
 import 'package:campusplace/screens/drive_detail_screen.dart';
+import 'package:campusplace/screens/experiences_screen.dart';
 import 'package:campusplace/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,5 +106,42 @@ void main() {
     await tester.tap(find.text('Deloitte').first);
     await tester.pumpAndSettle();
     expect(state.applicationForDrive('d-deloitte')!.status.name, 'applied');
+  });
+
+  testWidgets('experiences filter, helpful vote and sharing work',
+      (WidgetTester tester) async {
+    _largeSurface(tester);
+    final state = await _loadedState();
+    await tester.pumpWidget(CampusPlaceApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(Icons.forum_outlined),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExperiencesScreen), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Amazon');
+    await tester.pumpAndSettle();
+    expect(find.text('Helpful (58)'), findsOneWidget);
+    await tester.tap(find.text('Helpful (58)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Helpful (59)'), findsOneWidget);
+
+    await tester.tap(find.text('Share'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Company'),
+      'Capgemini',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'What happened in the interview?'),
+      ' Asked aptitude and a short technical discussion on OOPs.',
+    );
+    await tester.tap(find.text('Share').last);
+    await tester.pumpAndSettle();
+    expect(state.experiences, hasLength(5));
+    expect(state.experiences.first.company, 'Capgemini');
   });
 }
