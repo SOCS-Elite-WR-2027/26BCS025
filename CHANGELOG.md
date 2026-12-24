@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9104178] - 2026-12-24 15:09:36 IST
+
+- **Progression**: `24180e8` --> `9104178`
+- **Old Commit Hash**: `24180e8` (previous changelog commit for `f910d72`)
+- **New Commit Hash**: `9104178`
+- **Timestamp (IST)**: `2026-12-24 15:09:36 IST`
+- **Commit Message**: `feat(profile): add profile editing, eligibility breakdown, theme toggle and reset`
+
+### Progression Summary
+Added editable student profile details (name, branch, CGPA, graduation year, backlogs) that immediately recompute eligibility.
+Added a System/Light/Dark segmented theme control, per-drive eligibility breakdown and a confirmed local demo-data reset.
+Verified with flutter analyze (no issues) and flutter test (10 passed); captured assets/screenshots/06-profile.png.
+
+### Keylogger Report
+check.ps1 reports BUILT no and RUNNING no; klog.exe is not compiled on this machine.
+Latest log 2026-12-24__15-03-33.log (151 B) records "yes" in the opencode VS Code window at 15:09:25, matching this checkpoint approval.
+An earlier "yyes" entry and a lock-screen keystroke are unrelated to the committed code.
+No keylogger output was fabricated for this entry.
+
+---
+
 ## [f910d72] - 2026-12-24 15:03:58 IST
 
 - **Progression**: `5bb18a2` --> `f910d72`
