@@ -1,25 +1,41 @@
 import 'package:campusplace/app.dart';
 import 'package:campusplace/data/storage_service.dart';
 import 'package:campusplace/screens/applications_screen.dart';
+import 'package:campusplace/screens/drive_detail_screen.dart';
 import 'package:campusplace/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+Future<AppState> _loadedState() async {
+  SharedPreferences.setMockInitialValues({});
+  final prefs = await SharedPreferences.getInstance();
+  final state = AppState(StorageService(prefs));
+  await state.load();
+  return state;
+}
+
+void _largeSurface(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1200, 2600);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
 void main() {
   testWidgets('CampusPlace boots offline with seeded drives and navigation',
       (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final prefs = await SharedPreferences.getInstance();
-    final state = AppState(StorageService(prefs));
-    await state.load();
-
+    _largeSurface(tester);
+    final state = await _loadedState();
     await tester.pumpWidget(CampusPlaceApp(state: state));
     await tester.pumpAndSettle();
 
     expect(find.text('CampusPlace'), findsOneWidget);
     expect(find.text('Never miss a drive'), findsOneWidget);
-    expect(find.text('Infosys'), findsOneWidget);
+    await tester.ensureVisible(find.text('Infosys').first);
+    expect(find.text('Infosys'), findsWidgets);
 
     await tester.tap(find.descendant(
       of: find.byType(NavigationBar),
@@ -27,5 +43,41 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.byType(ApplicationsScreen), findsOneWidget);
+  });
+
+  testWidgets('drives search, filter and detail tracking work offline',
+      (WidgetTester tester) async {
+    _largeSurface(tester);
+    final state = await _loadedState();
+    await tester.pumpWidget(CampusPlaceApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'Zoho');
+    await tester.pumpAndSettle();
+    expect(find.text('Zoho'), findsWidgets);
+    expect(find.text('Infosys'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Eligible (5)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Amazon'), findsNothing);
+
+    await tester.tap(find.text('All (7)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('TCS').first);
+    await tester.tap(find.text('TCS').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(DriveDetailScreen), findsOneWidget);
+    expect(find.text('Selection rounds'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Track application'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Track application'));
+    await tester.pumpAndSettle();
+    expect(state.applicationForDrive('d-tcs'), isNotNull);
+    expect(state.applicationForDrive('d-tcs')!.status.name, 'applied');
   });
 }

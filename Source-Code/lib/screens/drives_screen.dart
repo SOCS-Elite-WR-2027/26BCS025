@@ -1,19 +1,65 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/drive.dart';
 import '../state/app_state.dart';
-import '../utils/date_format.dart';
 import '../utils/eligibility.dart';
+import '../widgets/drive_card.dart';
+import '../widgets/empty_state.dart';
+import 'drive_detail_screen.dart';
 
-class DrivesScreen extends StatelessWidget {
+enum DriveFilter { all, eligible, tracked, open }
+
+class DrivesScreen extends StatefulWidget {
   const DrivesScreen({super.key, required this.state});
 
   final AppState state;
 
   @override
+  State<DrivesScreen> createState() => _DrivesScreenState();
+}
+
+class _DrivesScreenState extends State<DrivesScreen> {
+  final _searchController = TextEditingController();
+  DriveFilter _filter = DriveFilter.all;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Drive> _visibleDrives() {
+    final q = _query.trim().toLowerCase();
+    return widget.state.drives.where((d) {
+      if (q.isNotEmpty &&
+          !'${d.company} ${d.role} ${d.location}'
+              .toLowerCase()
+              .contains(q)) {
+        return false;
+      }
+      switch (_filter) {
+        case DriveFilter.all:
+          return true;
+        case DriveFilter.eligible:
+          return d.isOpen && checkEligibility(d, widget.state.profile).eligible;
+        case DriveFilter.tracked:
+          return widget.state.applicationForDrive(d.id) != null;
+        case DriveFilter.open:
+          return d.isOpen;
+      }
+    }).toList()
+      ..sort((a, b) {
+        if (a.isOpen != b.isOpen) return a.isOpen ? -1 : 1;
+        return a.registrationDeadline.compareTo(b.registrationDeadline);
+      });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final drives = state.openDrives;
-    final eligible = state.eligibleDriveCount;
+    final drives = _visibleDrives();
+    final eligible = widget.state.eligibleDriveCount;
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -21,7 +67,7 @@ class DrivesScreen extends StatelessWidget {
         Text('Never miss a drive', style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
         Text(
-          '${state.profile.name} · ${state.profile.branch} · ${state.profile.cgpa.toStringAsFixed(1)} CGPA',
+          '${widget.state.profile.name} · ${widget.state.profile.branch} · ${widget.state.profile.cgpa.toStringAsFixed(1)} CGPA',
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -33,7 +79,7 @@ class DrivesScreen extends StatelessWidget {
           children: [
             _StatCard(
               label: 'Open drives',
-              value: '${drives.length}',
+              value: '${widget.state.openDrives.length}',
               icon: Icons.business,
             ),
             _StatCard(
@@ -43,47 +89,85 @@ class DrivesScreen extends StatelessWidget {
             ),
             _StatCard(
               label: 'Applications',
-              value: '${state.applications.length}',
+              value: '${widget.state.applications.length}',
               icon: Icons.assignment_outlined,
             ),
             _StatCard(
               label: 'Prep done',
-              value: '${state.prepNotes.where((n) => n.isCompleted).length}/${state.prepNotes.length}',
+              value: '${widget.state.prepNotes.where((n) => n.isCompleted).length}/${widget.state.prepNotes.length}',
               icon: Icons.checklist,
             ),
           ],
         ),
-        const SizedBox(height: 24),
-        Text('Upcoming drives', style: theme.textTheme.titleLarge),
+        const SizedBox(height: 20),
+        TextField(
+          controller: _searchController,
+          onChanged: (value) => setState(() => _query = value),
+          decoration: InputDecoration(
+            hintText: 'Search company, role or city',
+            prefixIcon: const Icon(Icons.search),
+            isDense: true,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
         const SizedBox(height: 12),
-        ...drives.map((drive) {
-          final result = checkEligibility(drive, state.profile);
-          return Card(
-            margin: const EdgeInsets.only(bottom: 10),
-            child: ListTile(
-              title: Text(drive.company, style: const TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: Text('${drive.role} · ${drive.packageLakh.toStringAsFixed(1)} LPA'),
-              trailing: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    deadlineLabel(drive.registrationDeadline),
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: result.eligible
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.error,
+        Wrap(
+          spacing: 8,
+          children: [
+            _FilterChip(
+              label: 'All (${widget.state.drives.length})',
+              selected: _filter == DriveFilter.all,
+              onSelected: () => setState(() => _filter = DriveFilter.all),
+            ),
+            _FilterChip(
+              label: 'Eligible ($eligible)',
+              selected: _filter == DriveFilter.eligible,
+              onSelected: () => setState(() => _filter = DriveFilter.eligible),
+            ),
+            _FilterChip(
+              label: 'Tracked (${widget.state.applications.length})',
+              selected: _filter == DriveFilter.tracked,
+              onSelected: () => setState(() => _filter = DriveFilter.tracked),
+            ),
+            _FilterChip(
+              label: 'Open (${widget.state.openDrives.length})',
+              selected: _filter == DriveFilter.open,
+              onSelected: () => setState(() => _filter = DriveFilter.open),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          '${drives.length} drive${drives.length == 1 ? '' : 's'}',
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (drives.isEmpty)
+          const EmptyState(
+            icon: Icons.search_off,
+            title: 'No matching drives',
+            message: 'Try a different search or switch the filter.',
+          )
+        else
+          ...drives.map(
+            (drive) => DriveCard(
+              drive: drive,
+              profile: widget.state.profile,
+              application: widget.state.applicationForDrive(drive.id),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => DriveDetailScreen(
+                      drive: drive,
+                      state: widget.state,
                     ),
                   ),
-                  Text(
-                    formatDate(drive.driveDate),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
-              ),
+                );
+              },
             ),
-          );
-        }),
+          ),
       ],
     );
   }
@@ -124,6 +208,28 @@ class _StatCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: (_) => onSelected(),
+      visualDensity: VisualDensity.compact,
     );
   }
 }
