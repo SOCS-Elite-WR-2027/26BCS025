@@ -10,5 +10,10 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final state = AppState(StorageService(prefs));
   await state.load();
-  runApp(CampusPlaceApp(state: state));
+  runApp(
+    CampusPlaceApp(
+      state: state,
+      initialTab: int.fromEnvironment('initial_tab', defaultValue: 0),
+    ),
+  );
 }

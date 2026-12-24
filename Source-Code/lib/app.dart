@@ -5,9 +5,14 @@ import 'state/app_state.dart';
 import 'widgets/app_shell.dart';
 
 class CampusPlaceApp extends StatelessWidget {
-  const CampusPlaceApp({super.key, required this.state});
+  const CampusPlaceApp({
+    super.key,
+    required this.state,
+    this.initialTab = 0,
+  });
 
   final AppState state;
+  final int initialTab;
 
   static const _seed = Color(0xFF3F5BD9);
 
@@ -57,7 +62,7 @@ class CampusPlaceApp extends StatelessWidget {
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),
           themeMode: themeMode,
-          home: AppShell(state: state),
+          home: AppShell(state: state, initialIndex: initialTab),
         );
       },
     );

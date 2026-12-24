@@ -80,4 +80,30 @@ void main() {
     expect(state.applicationForDrive('d-tcs'), isNotNull);
     expect(state.applicationForDrive('d-tcs')!.status.name, 'applied');
   });
+
+  testWidgets('applications status advance and add flow work',
+      (WidgetTester tester) async {
+    _largeSurface(tester);
+    final state = await _loadedState();
+    await tester.pumpWidget(CampusPlaceApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(Icons.assignment_outlined),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(ApplicationsScreen), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Move to Applied').first);
+    await tester.tap(find.text('Move to Applied').first);
+    await tester.pumpAndSettle();
+    expect(state.applicationForDrive('d-zoho')!.status.name, 'applied');
+
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Deloitte').first);
+    await tester.pumpAndSettle();
+    expect(state.applicationForDrive('d-deloitte')!.status.name, 'applied');
+  });
 }

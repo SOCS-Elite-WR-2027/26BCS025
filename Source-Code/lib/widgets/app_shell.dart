@@ -8,16 +8,17 @@ import '../screens/profile_screen.dart';
 import '../state/app_state.dart';
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.state});
+  const AppShell({super.key, required this.state, this.initialIndex = 0});
 
   final AppState state;
+  final int initialIndex;
 
   @override
   State<AppShell> createState() => _AppShellState();
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
+  late int _index = widget.initialIndex.clamp(0, 4);
 
   static const _titles = [
     'Placement Drives',
