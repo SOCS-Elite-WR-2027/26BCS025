@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9e01769] - 2026-12-24 14:46:06 IST
+
+- **Progression**: `8d9d73c` --> `9e01769`
+- **Old Commit Hash**: `8d9d73c` (previous changelog commit for `0f56221`)
+- **New Commit Hash**: `9e01769`
+- **Timestamp (IST)**: `2026-12-24 14:46:06 IST`
+- **Commit Message**: `feat(applications): add pipeline status tracking, filters and notes`
+
+### Progression Summary
+Added an application pipeline with status counts, filters, one-tap advancement, status menu, notes editing and removal.
+Added a bottom sheet to track additional drives and an optional initial_tab dart-define for tab deep-linking.
+Verified with flutter analyze (no issues) and flutter test (7 passed); captured assets/screenshots/03-applications.png.
+
+### Keylogger Report
+check.ps1 reports BUILT no and RUNNING no; klog.exe is not compiled on this machine.
+Latest log 2026-12-24__14-27-27.log (303 B) shows "_star_the_" corrected with backspaces to "start_the_next_steps" in the opencode VS Code window, matching this checkpoint reply.
+Lock-screen keystrokes in the same log are unrelated to the commit.
+No keylogger output was fabricated for this entry.
+
+---
+
 ## [0f56221] - 2026-12-24 14:34:45 IST
 
 - **Progression**: `f9dfb37` --> `0f56221`
