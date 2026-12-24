@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0f56221] - 2026-12-24 14:34:45 IST
+
+- **Progression**: `f9dfb37` --> `0f56221`
+- **Old Commit Hash**: `f9dfb37` (previous changelog commit for `0e55e67`)
+- **New Commit Hash**: `0f56221`
+- **Timestamp (IST)**: `2026-12-24 14:34:45 IST`
+- **Commit Message**: `feat(drives): add search, eligibility filters and drive detail timeline`
+
+### Progression Summary
+Added search, All/Eligible/Tracked/Open filters and a DriveCard layout with eligibility and deadline badges.
+Added DriveDetailScreen with criteria checks, round timeline and a working "Track application" action saved offline.
+Verified with flutter analyze (no issues) and flutter test (4 passed); captured assets/screenshots/02-drives.png.
+
+### Keylogger Report
+check.ps1 reports BUILT no and RUNNING no; klog.exe is not compiled on this machine.
+Latest log 2026-12-24__14-27-27.log (136 B) shows "Procude_with_next_step" typed in the opencode VS Code window at 14:33:58, matching the checkpoint reply that authorized this step.
+Earlier keystrokes in that log belong to the Windows lock screen and are unrelated to the commit.
+No keylogger output was fabricated for this entry.
+
+---
+
 ## [0e55e67] - 2026-12-24 13:21:43 IST
 
 - **Progression**: `2ec444f` --> `0e55e67`
