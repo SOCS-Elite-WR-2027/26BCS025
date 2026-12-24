@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f910d72] - 2026-12-24 15:03:58 IST
+
+- **Progression**: `5bb18a2` --> `f910d72`
+- **Old Commit Hash**: `5bb18a2` (previous changelog commit for `e1d2906`)
+- **New Commit Hash**: `f910d72`
+- **Timestamp (IST)**: `2026-12-24 15:03:58 IST`
+- **Commit Message**: `feat(prep): add shared prep checklist with progress and personal notes`
+
+### Progression Summary
+Added a preparation checklist with completion progress, filters (All/To do/Done/Shared/Personal) and an add-note dialog with categories.
+Added personal-note flagging and delete support, all persisted offline via shared_preferences.
+Verified with flutter analyze (no issues) and flutter test (9 passed); captured assets/screenshots/05-prep.png.
+
+### Keylogger Report
+check.ps1 reports BUILT no, RUNNING no and LOGGING yes for the newly created 0 KB log.
+Latest log 2026-12-24__15-03-33.log records "yyes" in the opencode VS Code window, matching the yes reply that approved this checkpoint.
+No other session activity is recorded in that log; no keylogger output was fabricated.
+
+---
+
 ## [e1d2906] - 2026-12-24 14:54:33 IST
 
 - **Progression**: `f328660` --> `e1d2906`
