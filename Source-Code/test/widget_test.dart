@@ -3,7 +3,9 @@ import 'package:campusplace/data/storage_service.dart';
 import 'package:campusplace/screens/applications_screen.dart';
 import 'package:campusplace/screens/drive_detail_screen.dart';
 import 'package:campusplace/screens/experiences_screen.dart';
+import 'package:campusplace/models/enums.dart';
 import 'package:campusplace/screens/prep_screen.dart';
+import 'package:campusplace/screens/profile_screen.dart';
 import 'package:campusplace/state/app_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -179,5 +181,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.prepNotes, hasLength(7));
     expect(state.prepNotes.first.title, 'System design basics');
+  });
+
+  testWidgets('profile edit, dark mode and reset work',
+      (WidgetTester tester) async {
+    _largeSurface(tester);
+    final state = await _loadedState();
+    await tester.pumpWidget(CampusPlaceApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(Icons.person_outline),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProfileScreen), findsOneWidget);
+
+    await tester.tap(find.text('Dark'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    expect(state.profile.themeMode, ThemeModeChoice.dark);
+
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'CGPA'), '9.10');
+    await tester.tap(find.text('Save').last);
+    await tester.pumpAndSettle();
+    expect(state.profile.cgpa, 9.1);
+    expect(state.eligibleDriveCount, 6);
+
+    await tester.tap(find.text('Reset').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset').last);
+    await tester.pumpAndSettle();
+    expect(state.profile.cgpa, 8.4);
+    expect(state.profile.themeMode, ThemeModeChoice.system);
   });
 }
